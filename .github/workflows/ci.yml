@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        env:
+          DATABASE_URL: postgresql://ledgerfetch:ledgerfetch@localhost:5432/ledgerfetch
+        run: npm run db:generate
+
+      - name: Run test suite
+        run: npm run test
+
+      - name: Build all workspaces
+        run: npm run build
+
+      - name: Prepare compose environment
+        run: cp .env.production.example .env.production
+
+      - name: Validate production compose file
+        run: docker compose --env-file .env.production -p ledgerfetch-prod -f infra/docker-compose.prod.yml config

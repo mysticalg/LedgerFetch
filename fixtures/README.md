@@ -1,0 +1,11 @@
+# Fixtures
+
+Use this directory for anonymized supplier HTML, PDFs, and image receipts that reproduce connector or extraction behavior.
+
+Recommended structure:
+
+- `fixtures/html/<connector>/<scenario>.html`
+- `fixtures/pdf/<vendor>/<scenario>.pdf`
+- `fixtures/images/<vendor>/<scenario>.png`
+
+Keep personally identifiable information and card fragments out of committed fixtures.

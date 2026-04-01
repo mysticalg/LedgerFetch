@@ -1,0 +1,295 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum WorkspaceRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+enum DocumentStatus {
+  CAPTURED
+  PROCESSING
+  NEEDS_REVIEW
+  READY_TO_SYNC
+  SYNCED
+  FAILED
+  ARCHIVED
+}
+
+enum FileKind {
+  SOURCE
+  PREVIEW
+  EXPORT
+}
+
+enum SyncTarget {
+  QUICKBOOKS
+  XERO
+  CSV
+}
+
+enum SyncState {
+  PENDING
+  PROCESSING
+  SUCCEEDED
+  FAILED
+}
+
+enum CaptureMethod {
+  PDF_DOWNLOAD
+  IMAGE_RECEIPT
+  PRINT_TO_PDF
+  HTML_TO_PDF
+  MANUAL_UPLOAD
+}
+
+enum IntegrationProvider {
+  QUICKBOOKS
+  XERO
+}
+
+model User {
+  id           String             @id @default(cuid())
+  email        String             @unique
+  displayName  String?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  lastSeenAt   DateTime?
+  memberships  WorkspaceMember[]
+  sessions     Session[]
+  invitesSent  WorkspaceInvite[]  @relation("InviteSender")
+  documents    Document[]         @relation("DocumentCreator")
+  auditEvents  AuditEvent[]       @relation("AuditActor")
+}
+
+model Workspace {
+  id                    String                 @id @default(cuid())
+  name                  String
+  billingPlan           String                 @default("trial")
+  retentionDays         Int                    @default(365)
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  members               WorkspaceMember[]
+  invites               WorkspaceInvite[]
+  connectors            WorkspaceConnector[]
+  accountingConnections AccountingConnection[]
+  documents             Document[]
+  syncJobs              SyncJob[]
+  exportJobs            ExportJob[]
+  auditEvents           AuditEvent[]
+}
+
+model WorkspaceMember {
+  id          String        @id @default(cuid())
+  workspaceId String
+  userId      String
+  role        WorkspaceRole
+  invitedAt   DateTime?
+  joinedAt    DateTime      @default(now())
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+  @@index([userId])
+}
+
+model WorkspaceInvite {
+  id          String        @id @default(cuid())
+  workspaceId String
+  invitedById String?
+  email       String
+  role        WorkspaceRole
+  tokenHash   String        @unique
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdAt   DateTime      @default(now())
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  invitedBy   User?         @relation("InviteSender", fields: [invitedById], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, email])
+}
+
+model Session {
+  id          String    @id @default(cuid())
+  userId      String
+  workspaceId String?
+  tokenHash   String    @unique
+  userAgent   String?
+  ipAddress   String?
+  expiresAt   DateTime
+  createdAt   DateTime  @default(now())
+  revokedAt   DateTime?
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+}
+
+model MagicLinkChallenge {
+  id          String    @id @default(cuid())
+  email       String
+  tokenHash   String    @unique
+  workspaceId String?
+  purpose     String
+  redirectUri String?
+  payload     Json?
+  expiresAt   DateTime
+  consumedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([email, expiresAt])
+}
+
+model Connector {
+  id               String               @id @default(cuid())
+  code             String               @unique
+  name             String
+  description      String
+  version          String
+  hostPatterns     Json
+  enabledByDefault Boolean              @default(true)
+  selectorHints    Json
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+  documents        Document[]
+  workspaces       WorkspaceConnector[]
+}
+
+model WorkspaceConnector {
+  id          String    @id @default(cuid())
+  workspaceId String
+  connectorId String
+  enabled     Boolean   @default(true)
+  config      Json?
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  connector   Connector @relation(fields: [connectorId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, connectorId])
+}
+
+model AccountingConnection {
+  id                   String              @id @default(cuid())
+  workspaceId          String
+  provider             IntegrationProvider
+  tenantId             String
+  tenantName           String
+  accessTokenEncrypted String
+  refreshTokenEncrypted String
+  scope                String
+  tokenExpiresAt       DateTime?
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+  workspace            Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, provider, tenantId])
+}
+
+model Document {
+  id               String         @id @default(cuid())
+  workspaceId      String
+  createdById      String?
+  connectorId      String?
+  status           DocumentStatus @default(CAPTURED)
+  captureMethod    CaptureMethod
+  checksum         String
+  sourceUrl        String?
+  sourcePageTitle  String?
+  vendorName       String?
+  invoiceNumber    String?
+  issueDate        DateTime?
+  dueDate          DateTime?
+  subtotal         Decimal?       @db.Decimal(12, 2)
+  taxTotal         Decimal?       @db.Decimal(12, 2)
+  total            Decimal?       @db.Decimal(12, 2)
+  currency         String?
+  confidence       Decimal?       @db.Decimal(5, 2)
+  needsReviewReason String?
+  clientTag        String?
+  syncDestination  SyncTarget?
+  extractedData    Json?
+  reviewHistory    Json?
+  captureMetadata  Json?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  archivedAt       DateTime?
+  workspace        Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdBy        User?          @relation("DocumentCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  connector        Connector?     @relation(fields: [connectorId], references: [id], onDelete: SetNull)
+  files            DocumentFile[]
+  syncJobs         SyncJob[]
+
+  @@index([workspaceId, status, createdAt])
+  @@index([workspaceId, checksum])
+  @@index([workspaceId, vendorName])
+  @@index([workspaceId, issueDate])
+}
+
+model DocumentFile {
+  id         String   @id @default(cuid())
+  documentId String
+  kind       FileKind
+  storageKey String   @unique
+  fileName   String
+  mimeType   String
+  sizeBytes  Int
+  pageCount  Int?
+  checksum   String
+  createdAt  DateTime @default(now())
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId, kind])
+}
+
+model SyncJob {
+  id           String     @id @default(cuid())
+  workspaceId  String
+  documentId   String
+  target       SyncTarget
+  state        SyncState  @default(PENDING)
+  externalId   String?
+  errorCode    String?
+  errorMessage String?
+  attempts     Int        @default(0)
+  lastAttemptAt DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  workspace    Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  document     Document   @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, target, state])
+}
+
+model ExportJob {
+  id            String    @id @default(cuid())
+  workspaceId    String
+  status        SyncState @default(PENDING)
+  storageKey    String?
+  filters       Json?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  completedAt   DateTime?
+  workspace     Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+}
+
+model AuditEvent {
+  id          String    @id @default(cuid())
+  workspaceId String
+  actorUserId String?
+  action      String
+  objectType  String
+  objectId    String
+  metadata    Json?
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  actor       User?     @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, createdAt])
+  @@index([objectType, objectId])
+}

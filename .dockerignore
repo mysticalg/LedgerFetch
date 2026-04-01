@@ -1,0 +1,15 @@
+.git
+.github
+.env
+.env.*
+.logs
+.playwright-cli
+node_modules
+**/node_modules
+**/dist
+**/.turbo
+output
+npm-debug.log*
+Dockerfile*
+infra/docker-compose*.yml
+README.md
