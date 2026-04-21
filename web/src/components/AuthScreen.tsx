@@ -10,6 +10,7 @@ import {
   type SessionState,
 } from "../lib/api";
 import { setDocumentMeta } from "../lib/seo";
+import { PublicFooter } from "./PublicFooter";
 
 const launchStats = [
   {
@@ -276,18 +277,7 @@ export const AuthScreen = ({
         </div>
       </section>
 
-      <footer className="public-footer">
-        <div>
-          <p className="eyebrow">LedgerFetch</p>
-          <strong>Source-backed invoice capture for real operators.</strong>
-        </div>
-        <div className="footer-links">
-          <Link to="/support">Support</Link>
-          <Link to="/privacy">Privacy</Link>
-          <Link to="/terms">Terms</Link>
-          <a href="#request-access">Request access</a>
-        </div>
-      </footer>
+      <PublicFooter />
     </main>
   );
 };

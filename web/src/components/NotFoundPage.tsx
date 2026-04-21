@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 
 import { setDocumentMeta } from "../lib/seo";
+import { PublicFooter } from "./PublicFooter";
 
 export const NotFoundPage = () => {
   useEffect(() => {
@@ -28,6 +29,7 @@ export const NotFoundPage = () => {
           </Link>
         </div>
       </section>
+      <PublicFooter />
     </main>
   );
 };

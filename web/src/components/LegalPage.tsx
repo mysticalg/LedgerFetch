@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 
 import { setDocumentMeta } from "../lib/seo";
+import { PublicFooter } from "./PublicFooter";
 
 const legalContent = {
   privacy: {
@@ -100,6 +101,7 @@ export const LegalPage = ({
           </article>
         ))}
       </section>
+      <PublicFooter />
     </main>
   );
 };

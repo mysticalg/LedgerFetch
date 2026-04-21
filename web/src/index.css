@@ -180,6 +180,33 @@ label {
   text-decoration: none;
 }
 
+.public-footer {
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.footer-adsense {
+  flex-basis: 100%;
+  width: 100%;
+  display: grid;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.footer-adsense__label {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.footer-adsense__unit {
+  width: 100%;
+  min-height: 90px;
+}
+
 .public-nav-cta {
   padding: 0.7rem 1rem;
   border-radius: 999px;
