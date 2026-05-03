@@ -1,4 +1,20 @@
-# React + TypeScript + Vite
+# LedgerFetch Web
+
+## Migration Status
+
+The LedgerFetch web app is live on Hetzner as part of the `ledgerfetch` Docker Compose project.
+
+- Live URL: `https://ledgerfetch.promptshieldapp.co.uk`
+- Container image on Hetzner: `ledgerfetch-prod-web:latest`
+- Host port: `127.0.0.1:18084`, proxied by Nginx
+- API backend: `ledgerfetch-api-1` inside the same compose project
+- AWS status: the old EC2 instance was imaged and terminated; the old S3 bucket was moved to local MinIO and deleted
+
+Use the root LedgerFetch README and `/opt/aws-migrated-apps/compose/docker-compose.ledgerfetch.yml` for production operations.
+
+## Local Development
+
+This package is a React + TypeScript + Vite application.
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 

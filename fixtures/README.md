@@ -1,5 +1,7 @@
 # Fixtures
 
+LedgerFetch production has been migrated to Hetzner at `https://ledgerfetch.promptshieldapp.co.uk`. These fixtures remain local development/test assets only; production document storage now uses the local MinIO service in the Hetzner `ledgerfetch` compose project.
+
 Use this directory for anonymized supplier HTML, PDFs, and image receipts that reproduce connector or extraction behavior.
 
 Recommended structure:

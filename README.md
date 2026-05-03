@@ -1,5 +1,20 @@
 # LedgerFetch
 
+## Migration Status
+
+LedgerFetch has been migrated from the former AWS EC2 deployment to the Hetzner VPS `id-recordings-prod`.
+
+- Live URL: `https://ledgerfetch.promptshieldapp.co.uk`
+- Health check: `https://ledgerfetch.promptshieldapp.co.uk/api/ready`
+- Hetzner app root: `/opt/aws-migrated-apps/ledgerfetch`
+- Compose project: `ledgerfetch`
+- Public proxy: host Nginx on the Hetzner VPS
+- Local runtime data: Postgres, Redis, and MinIO Docker volumes on Hetzner
+- Old AWS runtime: EC2 instance imaged as `ami-0c54ac49cd9b13828` and terminated
+- Old AWS S3 bucket: copied into local MinIO and deleted
+
+The source under this directory is a migration copy used to build the Hetzner images. Production restarts should use the compose file under `/opt/aws-migrated-apps/compose/docker-compose.ledgerfetch.yml` on the VPS unless a rebuild is needed.
+
 LedgerFetch is a SaaS-backed invoice and receipt capture platform with:
 
 - a Manifest V3 Chrome extension for contextual capture

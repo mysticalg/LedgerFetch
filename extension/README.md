@@ -3,6 +3,18 @@
 Manifest V3 extension for capturing invoice files from supported billing portals and
 routing them into LedgerFetch review workflows.
 
+## Migration Status
+
+The LedgerFetch extension companion services now run on Hetzner through the migrated LedgerFetch stack.
+
+- Public API/web origin: `https://ledgerfetch.promptshieldapp.co.uk`
+- API health check: `https://ledgerfetch.promptshieldapp.co.uk/api/ready`
+- Compose project on Hetzner: `ledgerfetch`
+- Runtime dependencies: local Postgres, Redis, and MinIO volumes on Hetzner
+- AWS status: the old EC2 instance was imaged and terminated; the old S3 bucket was moved to MinIO and deleted
+
+Extension builds should target the Hetzner URL above for production.
+
 ## Local development
 
 ```bash
