@@ -55,3 +55,5 @@ The extension stores only its local LedgerFetch session and connector preference
 `chrome.storage.local`. It does not store supplier portal passwords.
 
 [Buy me a coffee](https://buymeacoffee.com/dhooksterm)
+
+Donate with crypto — Solana (SOL): `G7UcLGoFL8fMuJk1D2eHBCtX8sLYedLZygg4kmK9Kwuw`
