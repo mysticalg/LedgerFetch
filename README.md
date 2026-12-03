@@ -55,3 +55,5 @@ The repository now includes a production-oriented container stack:
 See `docs/deployment.md` for the full production runbook, required environment variables, and health endpoints.
 
 [Buy me a coffee](https://buymeacoffee.com/dhooksterm)
+
+Donate with crypto — Solana (SOL): `G7UcLGoFL8fMuJk1D2eHBCtX8sLYedLZygg4kmK9Kwuw`
