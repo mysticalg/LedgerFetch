@@ -87,3 +87,5 @@ export default defineConfig([
   },
 ])
 ```
+
+[Buy me a coffee](https://buymeacoffee.com/dhooksterm)
