@@ -53,3 +53,5 @@ Outputs:
 
 The extension stores only its local LedgerFetch session and connector preferences in
 `chrome.storage.local`. It does not store supplier portal passwords.
+
+[Buy me a coffee](https://buymeacoffee.com/dhooksterm)
