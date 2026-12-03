@@ -11,3 +11,5 @@ Recommended structure:
 - `fixtures/images/<vendor>/<scenario>.png`
 
 Keep personally identifiable information and card fragments out of committed fixtures.
+
+[Buy me a coffee](https://buymeacoffee.com/dhooksterm)
