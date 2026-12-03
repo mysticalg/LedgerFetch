@@ -53,3 +53,5 @@ The repository now includes a production-oriented container stack:
 4. Start services with `npm run docker:prod:up`.
 
 See `docs/deployment.md` for the full production runbook, required environment variables, and health endpoints.
+
+[Buy me a coffee](https://buymeacoffee.com/dhooksterm)
