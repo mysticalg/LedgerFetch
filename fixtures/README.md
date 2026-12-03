@@ -13,3 +13,5 @@ Recommended structure:
 Keep personally identifiable information and card fragments out of committed fixtures.
 
 [Buy me a coffee](https://buymeacoffee.com/dhooksterm)
+
+Donate with crypto — Solana (SOL): `G7UcLGoFL8fMuJk1D2eHBCtX8sLYedLZygg4kmK9Kwuw`
